@@ -14,8 +14,16 @@
   h2 { font-size: 1.15rem; color: var(--lav); margin: 28px 0 6px; }
   .meta { color: var(--gold); margin: 0 0 24px; }
   section + section { border-top: 1px solid var(--line); margin-top: 40px; padding-top: 32px; }
-  ul { padding-inline-start: 22px; }
+  ul, ol { padding-inline-start: 22px; }
   nav a { color: var(--lav); margin-inline-end: 16px; }
+  .delete-form { margin: 16px 0 8px; padding: 16px; border: 1px solid var(--line); border-radius: 12px; max-width: 460px; }
+  .delete-form label { display: block; margin: 0 0 12px; font-size: .95rem; }
+  .delete-form input { display: block; width: 100%; margin-top: 4px; padding: 10px 12px; font: inherit; color: var(--ink); background: transparent; border: 1px solid var(--line); border-radius: 8px; }
+  .delete-form button { padding: 10px 18px; font: inherit; font-weight: 600; color: var(--paper); background: var(--lav); border: 0; border-radius: 8px; cursor: pointer; }
+  .delete-form button:disabled { opacity: .6; cursor: default; }
+  .delete-form .status { margin: 10px 0 0; color: var(--gold); }
+  .delete-form .fail { margin: 10px 0 0; }
+  .delete-form .fail[hidden] { display: none; }
 </style>
 </head>
 <body>
@@ -24,9 +32,9 @@
 
 <section id="en" lang="en" dir="ltr">
   <h1>Ekhtem AlQur'an — Privacy Policy</h1>
-  <p class="meta">Effective 14 November 2026 · Applies to the Android and Wear OS apps and the iPhone, iPad and Apple Watch apps (package / bundle ID com.softsolvit.hq), published by SoftSolvit.</p>
+  <p class="meta">Effective 19 November 2026 · Applies to the Android and Wear OS apps and the iPhone, iPad and Apple Watch apps (package / bundle ID com.softsolvit.hq), published by SoftSolvit.</p>
 
-  <p>Ekhtem AlQur'an is a Qur'an reading and listening app. It has no accounts, no ads, no analytics and no app server. We do not collect, store, sell or share any personal data.</p>
+  <p>Ekhtem AlQur'an is a Qur'an reading and listening app. It has no ads and no analytics. No account is needed to use the app at all: every feature works without one. An account is only an option, for saving your Sebha, Khatmah, saved Athkar and bookmarks and syncing them across your devices (see Account and sync below). We do not collect or store any personal data, except what you choose to send or sync (a bug report, or the data of an account you create), and we never sell or share personal data.</p>
 
   <h2>Data stored on your device</h2>
   <ul>
@@ -47,15 +55,40 @@
   <p>Prayer, khatmah and Islamic occasion reminders are optional and scheduled locally on your device; the watch app schedules its own prayer alerts on the watch. No push-notification service is used.</p>
 
   <h2>Internet use</h2>
-  <p>The app connects to the internet only when you download or stream a recitation (on your phone or your watch), to check for app updates, and to load the Qibla map. The audio files are served from Cloudflare (audio.ekhtemalquran.stream), with GitHub (github.com and GitHub's file servers) as the backup when Cloudflare doesn't answer. As with any web request, Cloudflare and GitHub receive your IP address and basic request information under the <a href="https://www.cloudflare.com/privacypolicy/">Cloudflare Privacy Policy</a> and the <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement">GitHub Privacy Statement</a>. The app sends no identifiers or personal information with these requests.</p>
+  <p>The app connects to the internet only when you download or stream a recitation (on your phone or your watch), to check for app updates, to load the Qibla map, and to send a bug report when you tap Send on the Report a bug page. The audio files are served from Cloudflare (audio.ekhtemalquran.stream), with GitHub (github.com and GitHub's file servers) as the backup when Cloudflare doesn't answer. As with any web request, Cloudflare and GitHub receive your IP address and basic request information under the <a href="https://www.cloudflare.com/privacypolicy/">Cloudflare Privacy Policy</a> and the <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement">GitHub Privacy Statement</a>. The app sends no identifiers or personal information with these requests.</p>
   <p>To offer updates, the app asks Google Play (on Android, through Google Play's in-app update service) or the App Store (on iOS, through Apple's public app lookup, which receives the app's bundle ID and your device's country) whether a newer version of the app exists. The app sends no personal data with these checks; Google and Apple handle them under their own privacy policies.</p>
   <p>The Qibla map loads map tiles of the area shown: on Android from OpenStreetMap's tile servers (tile.openstreetmap.org), under the <a href="https://osmfoundation.org/wiki/Privacy_Policy">OpenStreetMap Foundation Privacy Policy</a>; on iOS from Apple Maps, under the <a href="https://www.apple.com/legal/privacy/">Apple Privacy Policy</a>. These servers receive your IP address and the tiles requested, which reveal the approximate area shown on the map. The app sends no identifiers or personal information with these requests. On Android, downloaded tiles are kept in the app's cache folder.</p>
 
-  <h2>Children</h2>
-  <p>The app does not collect personal information from anyone, including children.</p>
+  <h2>Bug reports</h2>
+  <p>The Report a bug page (in the phone, tablet, iPhone and iPad apps) sends a report only when you tap Send. A report contains the subject and the message you write, your email address if you enter one (it is optional), and the app's version and build number, the platform (Android or iOS), the system version, the device model (for example "Google Pixel 9" or "iPhone17,2") and the app's language. It contains no location, no device or advertising identifiers and not your device's name.</p>
+  <p>The report goes over an encrypted (HTTPS) connection to our service on Cloudflare (audio.ekhtemalquran.stream), which passes it on by email to the developer. As with any web request, Cloudflare receives your IP address; the service uses it only to limit how many reports can come from one address in an hour. If the report can't be sent, "Send by email" opens your own email app with the report filled in, addressed to <!--email_off--><a href="mailto:info@softsolvit.com">info@softsolvit.com</a><!--/email_off-->; nothing is sent until you send that email yourself.</p>
+  <p>We use a report only to answer you and to fix the problem, and keep it only for that. We never sell or share it, or use it for advertising or tracking. Your email address is used only to follow up on your report. To have a report you sent deleted, email <!--email_off--><a href="mailto:info@softsolvit.com">info@softsolvit.com</a><!--/email_off-->.</p>
 
-  <h2>Deleting your data</h2>
-  <p>Because all data stays on your device, you can delete it at any time by clearing the app's data or uninstalling the app.</p>
+  <h2>Account and sync (optional)</h2>
+  <p>No account is needed to use the app at all; signing in is only an option, for saving your data and syncing your devices. If you choose to sign in, you do it with your Google account or your Apple ID: the app never sees or stores a password. A signed-in account lets your Sebha sessions and phrases, Khatmah plans and history, your own Athkar, your bookmarks and your reading place follow you across your phone, tablet, iPhone and iPad.</p>
+  <p>What we keep for a signed-in account: the first and last name you enter in the app (both optional; the app may fill them from the name Google or Apple gives it), the email address of your Google or Apple sign-in (Apple may give a private relay address instead of your own), an account ID, and the data you sync: your Sebha sessions and your own Sebha phrases, your Khatmah plans, finished khatmahs and their count, your own and edited Athkar texts, your ayah and page bookmarks, and the page you last read in each mushaf. Card images and the app's settings are not synced.</p>
+  <p>This data is stored with Google Firebase (Authentication and Cloud Firestore, in Europe), under the <a href="https://policies.google.com/privacy">Google Privacy Policy</a>. Security rules allow only you to read or change your synced data. We use it only to run the sync and your sign-in; we never sell or share it, or use it for advertising or tracking. Signing out keeps your data on the device and stops the sync.</p>
+  <p>You can delete your account and everything we keep for it at any time from the app (your name in the app's menu opens your profile page, which has Delete account), or with the request form under Deleting your data below.</p>
+
+  <h2>Children</h2>
+  <p>The app does not collect personal information from anyone, including children, except what a user chooses to write in a bug report or to enter in the optional account.</p>
+
+  <h2 id="delete-my-data">Deleting your data</h2>
+  <p>The data on your device can be deleted at any time by clearing the app's data or uninstalling the app.</p>
+  <p>To delete your Ekhtem AlQur'an account and everything we keep for it:</p>
+  <ol>
+    <li>In the app: tap your name to open your profile page (on a tablet it is the first item of the menu; on a phone, open More and it is at the top, beside the title), tap Delete account, and sign in again to confirm.</li>
+    <li>Without the app: send the request below with the email address you signed in with. We write to that address to confirm the request is yours, then delete the account within 30 days.</li>
+  </ol>
+  <p>What is deleted: your account (your name, email address and account ID) and all your synced data (Sebha, Khatmah, Athkar, bookmarks and reading place) are removed from our servers at once, and we keep none of it. Google Firebase, which stores the data for us, may take a limited time to clear it from its own backup systems. The data on your device is not touched: it stays until you clear the app's data or uninstall the app.</p>
+  <p>To delete only some of your synced data, delete it in the app (for example a bookmark, a Sebha session, a Khatmah or a card): at the next sync its content is removed from our servers, and only a small deletion mark (the item's internal ID and the time) stays with your account, so that your other devices remove it too. To have a bug report you sent deleted, email <!--email_off--><a href="mailto:info@softsolvit.com">info@softsolvit.com</a><!--/email_off-->.</p>
+  <form class="delete-form" data-lang="en" data-sending="Sending…" data-ok="Your request was sent. We will write to you at that email address to confirm it, then delete the account and its data.">
+    <label>Your name (optional)<input name="person" type="text" autocomplete="name" maxlength="120"></label>
+    <label>The email address you signed in with<input name="email" type="email" required autocomplete="email" maxlength="200"></label>
+    <button type="submit">Request to delete my data</button>
+    <p class="status" role="status"></p>
+    <p class="fail" hidden>We couldn't send the request from this page. Please email <!--email_off--><a href="mailto:info@softsolvit.com?subject=Delete%20my%20Ekhtem%20AlQur%27an%20data">info@softsolvit.com</a><!--/email_off--> with your name and the email address you signed in with.</p>
+  </form>
 
   <h2>Changes</h2>
   <p>If this policy changes, the updated version will be published at this address with a new effective date.</p>
@@ -66,9 +99,9 @@
 
 <section id="ar" lang="ar" dir="rtl">
   <h1>اختم القرآن — سياسة الخصوصية</h1>
-  <p class="meta">سارية من 14 نوفمبر 2026 · تنطبق على تطبيقات أندرويد وWear OS وiPhone وiPad وApple Watch (المعرّف com.softsolvit.hq)، من نشر SoftSolvit.</p>
+  <p class="meta">سارية من 19 نوفمبر 2026 · تنطبق على تطبيقات أندرويد وWear OS وiPhone وiPad وApple Watch (المعرّف com.softsolvit.hq)، من نشر SoftSolvit.</p>
 
-  <p>اختم القرآن تطبيق لقراءة القرآن الكريم والاستماع إليه. لا يوجد فيه حسابات ولا إعلانات ولا أدوات تحليل ولا خادم خاص بالتطبيق. نحن لا نجمع أي بيانات شخصية ولا نخزّنها ولا نبيعها ولا نشاركها.</p>
+  <p>اختم القرآن تطبيق لقراءة القرآن الكريم والاستماع إليه. لا يوجد فيه إعلانات ولا أدوات تحليل. لا حاجة إلى أي حساب لاستخدام التطبيق إطلاقًا: كل الميزات تعمل بدونه. والحساب مجرد خيار لحفظ سبحتك وختماتك وأذكارك المحفوظة وعلاماتك المرجعية ومزامنتها بين أجهزتك (انظر «الحساب والمزامنة» أدناه). نحن لا نجمع أي بيانات شخصية ولا نخزّنها، إلا ما تختار أن ترسله أو تزامنه (بلاغًا عن خطأ، أو بيانات حساب تنشئه)، ولا نبيع أي بيانات شخصية ولا نشاركها.</p>
 
   <h2>البيانات المحفوظة على جهازك</h2>
   <ul>
@@ -89,15 +122,40 @@
   <p>تنبيهات الصلاة والختمة والمناسبات الإسلامية اختيارية وتُجدوَل محليًا على جهازك، ويُجدوِل تطبيق الساعة تنبيهات الصلاة الخاصة به على الساعة، ولا تُستخدم أي خدمة إشعارات خارجية.</p>
 
   <h2>استخدام الإنترنت</h2>
-  <p>يتصل التطبيق بالإنترنت فقط عند تنزيل تلاوة أو تشغيلها مباشرة (على الهاتف أو الساعة)، وللتحقق من تحديثات التطبيق، ولتحميل خريطة القبلة. تُقدَّم ملفات الصوت من Cloudflare ‏(audio.ekhtemalquran.stream)، ومن GitHub احتياطيًا إذا لم يستجب Cloudflare، وكما في أي طلب عبر الويب يتلقى كلٌّ منهما عنوان IP الخاص بك ومعلومات الطلب الأساسية وفق <a href="https://www.cloudflare.com/privacypolicy/">سياسة الخصوصية لدى Cloudflare</a> و<a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement">بيان الخصوصية لدى GitHub</a>. ولا يرسل التطبيق مع هذه الطلبات أي معرّفات أو معلومات شخصية.</p>
+  <p>يتصل التطبيق بالإنترنت فقط عند تنزيل تلاوة أو تشغيلها مباشرة (على الهاتف أو الساعة)، وللتحقق من تحديثات التطبيق، ولتحميل خريطة القبلة، ولإرسال بلاغ عن خطأ عندما تضغط «أرسل» في صفحة «الإبلاغ عن خطأ». تُقدَّم ملفات الصوت من Cloudflare ‏(audio.ekhtemalquran.stream)، ومن GitHub احتياطيًا إذا لم يستجب Cloudflare، وكما في أي طلب عبر الويب يتلقى كلٌّ منهما عنوان IP الخاص بك ومعلومات الطلب الأساسية وفق <a href="https://www.cloudflare.com/privacypolicy/">سياسة الخصوصية لدى Cloudflare</a> و<a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement">بيان الخصوصية لدى GitHub</a>. ولا يرسل التطبيق مع هذه الطلبات أي معرّفات أو معلومات شخصية.</p>
   <p>للتحقق من التحديثات يسأل التطبيق Google Play (على أندرويد عبر خدمة التحديث داخل التطبيق من Google Play) أو App Store (على iOS عبر خدمة البحث العامة من Apple، التي تتلقى معرّف التطبيق ورمز بلد جهازك) عمّا إذا كان هناك إصدار أحدث من التطبيق. ولا يرسل التطبيق مع هذا التحقق أي بيانات شخصية، وتتعامل Google وApple معه وفق سياسة الخصوصية لدى كل منهما.</p>
   <p>تُحمِّل خريطة القبلة مربعات الخريطة للمنطقة المعروضة: على أندرويد من خوادم OpenStreetMap ‏(tile.openstreetmap.org) وفق <a href="https://osmfoundation.org/wiki/Privacy_Policy">سياسة الخصوصية لدى مؤسسة OpenStreetMap</a>، وعلى iOS من خرائط Apple وفق <a href="https://www.apple.com/legal/privacy/">سياسة الخصوصية لدى Apple</a>. وتتلقى هذه الخوادم عنوان IP الخاص بك والمربعات المطلوبة، وهي تكشف المنطقة التقريبية المعروضة على الخريطة. ولا يرسل التطبيق مع هذه الطلبات أي معرّفات أو معلومات شخصية. وعلى أندرويد تُحفظ المربعات المنزّلة في مجلد التخزين المؤقت الخاص بالتطبيق.</p>
 
-  <h2>الأطفال</h2>
-  <p>لا يجمع التطبيق معلومات شخصية من أي أحد، بمن فيهم الأطفال.</p>
+  <h2>البلاغات عن الأخطاء</h2>
+  <p>ترسل صفحة «الإبلاغ عن خطأ» (في تطبيقات الهاتف والجهاز اللوحي وiPhone وiPad) البلاغ فقط عندما تضغط «أرسل». ويحتوي البلاغ على الموضوع والرسالة اللذين تكتبهما، وبريدك الإلكتروني إن كتبته (وهو اختياري)، وإصدار التطبيق ورقم بنائه، والمنصة (أندرويد أو iOS)، وإصدار النظام، وطراز الجهاز (مثل «Google Pixel 9» أو «iPhone17,2»)، ولغة التطبيق. ولا يحتوي على موقعك ولا على أي معرّف للجهاز أو للإعلانات ولا على اسم جهازك.</p>
+  <p>يُرسَل البلاغ عبر اتصال مشفّر (HTTPS) إلى خدمتنا على Cloudflare ‏(audio.ekhtemalquran.stream)، التي تحوّله بالبريد الإلكتروني إلى المطوّر. وكما في أي طلب عبر الويب يتلقى Cloudflare عنوان IP الخاص بك، ولا تستخدمه الخدمة إلا لتحديد عدد البلاغات التي يمكن أن تأتي من العنوان نفسه في الساعة. وإذا تعذّر إرسال البلاغ، يفتح زر «أرسل بالبريد الإلكتروني» تطبيق البريد لديك وفيه البلاغ موجّهًا إلى <!--email_off--><a href="mailto:info@softsolvit.com">info@softsolvit.com</a><!--/email_off-->، ولا يُرسَل شيء حتى ترسل أنت تلك الرسالة.</p>
+  <p>نستخدم البلاغ فقط للرد عليك ولإصلاح المشكلة، ولا نحتفظ به إلا لذلك، ولا نبيعه ولا نشاركه ولا نستخدمه للإعلانات أو للتتبّع. ويُستخدم بريدك الإلكتروني فقط لمتابعة بلاغك. ولحذف بلاغ أرسلته، راسلنا على <!--email_off--><a href="mailto:info@softsolvit.com">info@softsolvit.com</a><!--/email_off-->.</p>
 
-  <h2>حذف بياناتك</h2>
-  <p>لأن كل البيانات تبقى على جهازك، يمكنك حذفها في أي وقت بمسح بيانات التطبيق أو إلغاء تثبيته.</p>
+  <h2>الحساب والمزامنة (اختياري)</h2>
+  <p>لا حاجة إلى أي حساب لاستخدام التطبيق إطلاقًا؛ وتسجيل الدخول مجرد خيار لحفظ بياناتك ومزامنة أجهزتك. وإذا اخترت تسجيل الدخول فيكون بحساب Google أو معرّف Apple الخاص بك: لا يرى التطبيق كلمة مرور ولا يحفظها. ويتيح الحساب أن تنتقل جلسات السبحة وعباراتها، وخطط الختمة وسجلها، وأذكارك الخاصة، وعلاماتك المرجعية، وموضع قراءتك بين هاتفك ولوحك وiPhone وiPad.</p>
+  <p>ما نحتفظ به لحساب مسجَّل: الاسم الأول واسم العائلة اللذان تدخلهما في التطبيق (كلاهما اختياري، وقد يملؤهما التطبيق من الاسم الذي تعطيه Google أو Apple)، والبريد الإلكتروني لتسجيل دخولك بـ Google أو Apple (وقد تعطي Apple عنوانًا وسيطًا خاصًا بدل بريدك)، ومعرّف الحساب، والبيانات التي تزامنها: جلسات السبحة وعباراتك الخاصة فيها، وخطط الختمة والختمات المنتهية وعددها، ونصوص أذكارك الخاصة والمعدَّلة، وعلاماتك المرجعية للآيات والصفحات، وآخر صفحة قرأتها في كل مصحف. ولا تُزامَن صور البطاقات ولا إعدادات التطبيق.</p>
+  <p>تُحفظ هذه البيانات لدى Google Firebase ‏(المصادقة وCloud Firestore في أوروبا) وفق <a href="https://policies.google.com/privacy">سياسة الخصوصية لدى Google</a>. وقواعد الأمان لا تسمح إلا لك بقراءة بياناتك المزامَنة أو تغييرها. ونستخدمها فقط لتشغيل المزامنة وتسجيل دخولك، ولا نبيعها ولا نشاركها ولا نستخدمها للإعلان أو التتبع. وتسجيل الخروج يُبقي بياناتك على الجهاز ويوقف المزامنة.</p>
+  <p>يمكنك حذف حسابك وكل ما نحتفظ به له في أي وقت من التطبيق (اسمك في قائمة التطبيق يفتح صفحة ملفك الشخصي، وفيها «حذف الحساب»)، أو بنموذج الطلب تحت «حذف بياناتك» أدناه.</p>
+
+  <h2>الأطفال</h2>
+  <p>لا يجمع التطبيق معلومات شخصية من أي أحد، بمن فيهم الأطفال، إلا ما يختار المستخدم أن يكتبه في بلاغ عن خطأ أو أن يدخله في الحساب الاختياري.</p>
+
+  <h2 id="delete-my-data-ar">حذف بياناتك</h2>
+  <p>يمكنك حذف البيانات التي على جهازك في أي وقت بمسح بيانات التطبيق أو إلغاء تثبيته.</p>
+  <p>لحذف حسابك في اختم القرآن وكل ما نحتفظ به له:</p>
+  <ol>
+    <li>من التطبيق: اضغط اسمك لتفتح صفحة ملفك الشخصي (على اللوح هو أول عنصر في القائمة، وعلى الهاتف افتح «المزيد» تجده في أعلاها بجانب العنوان)، ثم اضغط «حذف الحساب» وسجّل الدخول مرة أخرى للتأكيد.</li>
+    <li>بدون التطبيق: أرسل الطلب أدناه بالبريد الإلكتروني الذي سجّلت به الدخول. نراسلك على هذا البريد لنتأكد أن الطلب طلبك، ثم نحذف الحساب خلال 30 يومًا.</li>
+  </ol>
+  <p>ما يُحذف: حسابك (اسمك وبريدك الإلكتروني ومعرّف الحساب) وكل بياناتك المزامَنة (السبحة والختمة والأذكار والعلامات المرجعية وموضع القراءة) تُحذف من خوادمنا فورًا، ولا نحتفظ بشيء منها. وقد تحتاج Google Firebase، التي تحفظ البيانات لنا، إلى مدة محدودة لمسحها من أنظمة النسخ الاحتياطي لديها. ولا يُمَسّ ما على جهازك: يبقى حتى تمسح بيانات التطبيق أو تلغي تثبيته.</p>
+  <p>ولحذف بعض بياناتك المزامَنة فقط، احذفها في التطبيق (مثل علامة مرجعية أو جلسة سبحة أو ختمة أو بطاقة): عند المزامنة التالية يُحذف محتواها من خوادمنا، ولا يبقى مع حسابك إلا علامة حذف صغيرة (المعرّف الداخلي للعنصر ووقت الحذف) لكي تحذفه أجهزتك الأخرى أيضًا. ولحذف بلاغ عن خطأ أرسلته، راسلنا على <!--email_off--><a href="mailto:info@softsolvit.com">info@softsolvit.com</a><!--/email_off-->.</p>
+  <form class="delete-form" data-lang="ar" data-sending="جارٍ الإرسال…" data-ok="تم إرسال طلبك. سنراسلك على هذا البريد لنتأكد منه، ثم نحذف الحساب وبياناته.">
+    <label>اسمك (اختياري)<input name="person" type="text" autocomplete="name" maxlength="120"></label>
+    <label>البريد الإلكتروني الذي سجّلت به الدخول<input name="email" type="email" required autocomplete="email" maxlength="200" dir="ltr"></label>
+    <button type="submit">طلب حذف بياناتي</button>
+    <p class="status" role="status"></p>
+    <p class="fail" hidden>تعذّر إرسال الطلب من هذه الصفحة. يرجى مراسلتنا على <!--email_off--><a href="mailto:info@softsolvit.com?subject=Delete%20my%20Ekhtem%20AlQur%27an%20data">info@softsolvit.com</a><!--/email_off--> مع اسمك والبريد الذي سجّلت به الدخول.</p>
+  </form>
 
   <h2>التغييرات</h2>
   <p>إذا تغيّرت هذه السياسة فستُنشر النسخة المحدَّثة على هذا العنوان بتاريخ سريان جديد.</p>
@@ -106,5 +164,32 @@
   <p>للاستفسار عن هذه السياسة، راسلنا على <!--email_off--><a href="mailto:info@softsolvit.com">info@softsolvit.com</a><!--/email_off-->.</p>
 </section>
 </main>
+<script>
+// The "Request to delete my data" forms: one POST to the same address the page is served from (the Worker's /delete-request
+// route, which emails the developer). Nothing is sent until the button is pressed; if it fails, the form shows an email link instead.
+document.querySelectorAll('form.delete-form').forEach(function (form) {
+  form.addEventListener('submit', function (event) {
+    event.preventDefault();
+    var button = form.querySelector('button');
+    var status = form.querySelector('.status');
+    var fail = form.querySelector('.fail');
+    fail.hidden = true;
+    status.textContent = form.dataset.sending;
+    button.disabled = true;
+    fetch('/delete-request', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ name: form.elements.person.value.trim(), email: form.elements.email.value.trim(), lang: form.dataset.lang })
+    }).then(function (response) {
+      if (!response.ok) { throw new Error('status ' + response.status); }
+      status.textContent = form.dataset.ok;
+      form.reset();
+    }).catch(function () {
+      status.textContent = '';
+      fail.hidden = false;
+    }).then(function () { button.disabled = false; });
+  });
+});
+</script>
 </body>
 </html>
