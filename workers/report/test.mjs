@@ -158,7 +158,7 @@ test("attachments: count, total size, types", () => {
 test("attachment names are made safe", () => {
   assert.equal(safeName("photo 1.JPG", "image/jpeg"), "photo 1.JPG");
   assert.equal(safeName("../../etc/passwd", "text/plain"), "passwd");
-  assert.equal(safeName("C:\Users\a\x.pdf", "application/pdf"), "x.pdf");
+  assert.equal(safeName("C:\\Users\\a\\x.pdf", "application/pdf"), "x.pdf");
   assert.equal(safeName("a\r\nBcc: x@y.z.png", "image/png"), "aBcc_ x_y.z.png");
   assert.equal(safeName("bad\"name<>.txt", "text/plain"), "bad_name__.txt");
   assert.equal(safeName(".hidden", "text/plain"), "hidden");
@@ -169,7 +169,7 @@ test("attachment names are made safe", () => {
   const long = safeName("x".repeat(300) + ".jpg", "image/jpeg");
   assert.equal(long.length, LIMITS.name);
   assert.ok(long.endsWith(".jpg"));
-  assert.ok(!/[\r\n\/"]/.test(validate(withFiles([file(10, { name: "a\r\nb/c\d\".jpg" })])).report.attachments[0].name));
+  assert.ok(!/[\r\n\/"]/.test(validate(withFiles([file(10, { name: "a\r\nb/c\\d\".jpg" })])).report.attachments[0].name));
 });
 
 test("the email carries real attachments", () => {
