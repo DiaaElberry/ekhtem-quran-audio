@@ -1,7 +1,7 @@
 // The bug-report Worker's rules (decision 265), run by the deploy workflow before each deploy: node --test test.mjs
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import worker, { validate, buildEmail, LIMITS, validateDeletion, buildDeletionEmail } from "./src/index.js";
+import worker, { validate, buildEmail, LIMITS, validateDeletion, buildDeletionEmail, safeName, base64Bytes } from "./src/index.js";
 
 const app = { version: "4.7.15", build: "15", platform: "android", system: "Android 16", device: "Google Pixel 9", language: "ar" };
 
@@ -112,4 +112,110 @@ test("the /delete-request route", async () => {
   // A bug report sent to this route is not a deletion request.
   assert.equal((await worker.fetch(post(JSON.stringify({ subject: "s", message: "m", app })), ok)).status, 400);
   assert.equal((await worker.fetch(new Request("https://audio.ekhtemalquran.stream/delete-request"), ok)).status, 405);
+});
+
+// ---- Attachments (owner, 21 Nov 2026, 5.1.16) ----
+const b64 = (n) => Buffer.alloc(n, 65).toString("base64");
+const file = (n, over = {}) => ({ name: "shot.jpg", type: "image/jpeg", data: b64(n), ...over });
+const withFiles = (attachments) => ({ subject: "s", message: "m", app, attachments });
+
+test("base64's decoded size, without decoding", () => {
+  assert.equal(base64Bytes(b64(1)), 1);
+  assert.equal(base64Bytes(b64(2)), 2);
+  assert.equal(base64Bytes(b64(3)), 3);
+  assert.equal(base64Bytes(b64(1000)), 1000);
+  for (const bad of ["", "abc", "ab=c", "a@bc", "AAAA AAAA", 5, null]) assert.equal(base64Bytes(bad), -1, String(bad));
+});
+
+test("the old shape, with no attachments, still works", () => {
+  assert.deepEqual(validate({ subject: "s", message: "m", app }).report.attachments, []);
+  assert.deepEqual(validate({ subject: "s", message: "m", app, attachments: [] }).report.attachments, []);
+  assert.deepEqual(validate({ subject: "s", message: "m", app, attachments: null }).report.attachments, []);
+});
+
+test("attachments: count, total size, types", () => {
+  const types = ["image/jpeg", "image/png", "application/pdf", "text/plain"];
+  for (const type of types) assert.equal(validate(withFiles([file(10, { type })])).error, undefined, type);
+  assert.equal(validate(withFiles([file(10), file(10), file(10)])).error, undefined);
+  assert.equal(validate(withFiles([file(10), file(10), file(10), file(10)])).error, "invalid");
+  // exactly 10 MB in all passes, one byte more does not
+  const max = LIMITS.attachmentBytes;
+  assert.equal(validate(withFiles([file(max)])).error, undefined);
+  assert.equal(validate(withFiles([file(max + 1)])).error, "invalid");
+  assert.equal(validate(withFiles([file(max - 5), file(3), file(2)])).error, undefined);
+  assert.equal(validate(withFiles([file(max - 5), file(3), file(3)])).error, "invalid");
+  for (const type of ["video/mp4", "audio/mpeg", "image/heic", "image/gif", "application/zip", "text/html", "", undefined]) {
+    assert.equal(validate(withFiles([file(10, { type })])).error, "invalid", String(type));
+  }
+  assert.equal(validate(withFiles([file(10, { data: "not base64!" })])).error, "invalid");
+  assert.equal(validate(withFiles([file(10, { data: "" })])).error, "invalid");
+  assert.equal(validate(withFiles([file(10, { data: undefined })])).error, "invalid");
+  assert.equal(validate(withFiles("x")).error, "invalid");
+  assert.equal(validate(withFiles([null])).error, "invalid");
+  assert.equal(validate(withFiles({ 0: file(10) })).error, "invalid");
+});
+
+test("attachment names are made safe", () => {
+  assert.equal(safeName("photo 1.JPG", "image/jpeg"), "photo 1.JPG");
+  assert.equal(safeName("../../etc/passwd", "text/plain"), "passwd");
+  assert.equal(safeName("C:\Users\a\x.pdf", "application/pdf"), "x.pdf");
+  assert.equal(safeName("a\r\nBcc: x@y.z.png", "image/png"), "aBcc_ x_y.z.png");
+  assert.equal(safeName("bad\"name<>.txt", "text/plain"), "bad_name__.txt");
+  assert.equal(safeName(".hidden", "text/plain"), "hidden");
+  assert.equal(safeName("...", "application/pdf"), "attachment.pdf");
+  assert.equal(safeName("", "image/png"), "attachment.png");
+  assert.equal(safeName(42, "image/jpeg"), "attachment.jpg");
+  assert.equal(safeName("تقرير.pdf", "application/pdf"), "تقرير.pdf");
+  const long = safeName("x".repeat(300) + ".jpg", "image/jpeg");
+  assert.equal(long.length, LIMITS.name);
+  assert.ok(long.endsWith(".jpg"));
+  assert.ok(!/[\r\n\/"]/.test(validate(withFiles([file(10, { name: "a\r\nb/c\d\".jpg" })])).report.attachments[0].name));
+});
+
+test("the email carries real attachments", () => {
+  const { report } = validate(withFiles([file(10), file(20, { name: "n.pdf", type: "application/pdf" })]));
+  const mail = buildEmail(report, { to: "t@x.y", from: "f@x.y" });
+  assert.equal(mail.attachments.length, 2);
+  assert.deepEqual(mail.attachments[0], { content: b64(10), filename: "shot.jpg", type: "image/jpeg", disposition: "attachment" });
+  assert.equal(mail.attachments[1].filename, "n.pdf");
+  assert.match(mail.text, /Attachments \(2\):/);
+  assert.match(mail.text, /- n\.pdf \(application\/pdf, 20 bytes\)/);
+  // none: no attachments key, as before
+  const plain = buildEmail(validate({ subject: "s", message: "m", app }).report, { to: "t", from: "f" });
+  assert.equal(plain.attachments, undefined);
+  assert.doesNotMatch(plain.text, /Attachments/);
+});
+
+test("the Worker with attachments", async () => {
+  const sent = [];
+  const ok = env(async (m) => { sent.push(m); return { messageId: "1" }; });
+  let r = await worker.fetch(request(JSON.stringify(withFiles([file(300_000), file(200_000, { type: "application/pdf", name: "a.pdf" })]))), ok);
+  assert.equal(r.status, 200);
+  assert.equal(sent.length, 1);
+  assert.equal(sent[0].attachments.length, 2);
+  assert.equal(sent[0].attachments[1].type, "application/pdf");
+  // a bad file: 400 and nothing sent
+  r = await worker.fetch(request(JSON.stringify(withFiles([file(10, { type: "video/mp4" })]))), ok);
+  assert.equal(r.status, 400);
+  r = await worker.fetch(request(JSON.stringify(withFiles([file(10), file(10), file(10), file(10)]))), ok);
+  assert.equal(r.status, 400);
+  r = await worker.fetch(request(JSON.stringify(withFiles([file(LIMITS.attachmentBytes + 1)]))), ok);
+  assert.equal(r.status, 400);
+  assert.equal(sent.length, 1);
+  // exactly 10 MB goes through
+  r = await worker.fetch(request(JSON.stringify(withFiles([file(LIMITS.attachmentBytes)]))), ok);
+  assert.equal(r.status, 200);
+  assert.equal(sent.length, 2);
+  // far too large: 413
+  const huge = JSON.stringify(withFiles([file(LIMITS.attachmentBytes), file(LIMITS.attachmentBytes)]));
+  assert.equal((await worker.fetch(request(huge), ok)).status, 413);
+  // big text without attachments is still 413 (the old 16 KB limit)
+  assert.equal((await worker.fetch(request(JSON.stringify({ subject: "s", message: "x".repeat(20000), app, attachments: [] })), ok)).status, 413);
+  // the deletion route never takes attachments' size
+  const del = new Request("https://audio.ekhtemalquran.stream/delete-request", {
+    method: "POST", headers: { "content-type": "application/json", "cf-connecting-ip": "203.0.113.9" },
+    body: JSON.stringify({ email: "u@e.co", attachments: [file(100_000)] }),
+  });
+  assert.equal((await worker.fetch(del, ok)).status, 413);
+  assert.equal(sent.length, 2);
 });

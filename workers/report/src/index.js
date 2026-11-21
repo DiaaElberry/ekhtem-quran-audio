@@ -6,6 +6,16 @@
 // Routing's `send_email` binding to the one verified destination address in wrangler.toml, the user's email (when given)
 // as Reply-To. Answers: 200 {"ok":true}; 400 invalid; 405 not a POST; 413 too large; 415 not JSON; 429 too many; 502 not
 // sent. Nothing is stored: no database, no log of the text; the IP address is used only as the rate limit's key.
+//
+// Attachments (owner, 21 Nov 2026, 5.1.16): the same JSON may carry "attachments": [{"name", "type", "data"}] (base64, no
+// "data:" prefix), up to 3 files and 10 MB decoded in all, of type image/jpeg, image/png, application/pdf or text/plain (the
+// apps convert HEIC to JPEG first). JSON with base64 was chosen over multipart/form-data so the old JSON shape keeps working
+// unchanged (older apps send no "attachments"), one parser and one validation path, and the apps' existing JSON writers. The
+// cost is 4/3 more bytes on the wire (13.4 MB at most), far under the Workers request limit. They are emailed as real attachments
+// through the same binding: `env.MAIL.send({..., attachments: [{content (base64), filename, type, disposition}]})` is part of
+// Cloudflare's Email Service Workers API (developers.cloudflare.com/email-service/api/send-emails/workers-api/: the plain object
+// accepts `attachments`, base64 strings allowed, up to 32 and 25 MiB in all), so no hand-built MIME message is needed.
+// A request without attachments still may not exceed 16 KB (413), as before.
 // Deployed by .github/workflows/deploy-report-worker.yml; the rules below are tested by test.mjs before each deploy.
 //
 // POST https://audio.ekhtemalquran.stream/delete-request with JSON {"name": "optional", "email": "...", "lang": "ar"|"en"}
@@ -13,7 +23,19 @@
 // account) is checked the same way and emailed to the same address, the requester's email as Reply-To, so the developer can
 // confirm it with them and delete the account. Same answers and rate limit; nothing stored.
 
-export const LIMITS = { subject: 120, message: 4000, email: 254, field: 80, body: 16 * 1024 };
+export const LIMITS = {
+  subject: 120, message: 4000, email: 254, field: 80,
+  /** A request without attachments. */
+  body: 16 * 1024,
+  attachments: 3,
+  /** Decoded bytes of all the attachments together. */
+  attachmentBytes: 10 * 1024 * 1024,
+  /** A request with attachments: 10 MB as base64 (4/3) and the text around it. */
+  bodyWithAttachments: Math.ceil((10 * 1024 * 1024 * 4) / 3) + 64 * 1024,
+  name: 80,
+};
+export const ATTACHMENT_TYPES = { "image/jpeg": "jpg", "image/png": "png", "application/pdf": "pdf", "text/plain": "txt" };
+const BASE64 = /^[A-Za-z0-9+/]*={0,2}$/;
 const EMAIL_FORM = /^[^\s@<>()",;:]+@[^\s@<>()",;:]+\.[^\s@<>()",;:]+$/;
 const PLATFORMS = new Set(["android", "ios"]);
 const LANGUAGES = new Set(["ar", "en"]);
@@ -27,6 +49,46 @@ function text(value) {
 
 function oneLine(value) {
   return text(value).replace(/[\r\n\u2028\u2029]+/g, " ");
+}
+
+/** A file name safe for a header and a disk: no path, controls or odd characters, at most LIMITS.name, never empty. */
+export function safeName(value, type) {
+  const ext = ATTACHMENT_TYPES[type] || "bin";
+  let name = typeof value === "string" ? value : "";
+  name = name.split(/[\\/]/).pop().replace(/[\u0000-\u001F\u007F\u2028\u2029]/g, "");
+  name = name.replace(/[^\p{L}\p{N}._ ()-]/gu, "_").replace(/^[. ]+/, "").trim();
+  if (name.length > LIMITS.name) {
+    const dot = name.lastIndexOf(".");
+    const tail = dot > 0 && name.length - dot <= 8 ? name.slice(dot) : "";
+    name = name.slice(0, LIMITS.name - tail.length) + tail;
+  }
+  return name || `attachment.${ext}`;
+}
+
+/** The decoded size of a base64 string without decoding it, or -1 when it is not well formed base64. */
+export function base64Bytes(data) {
+  if (typeof data !== "string" || data.length === 0 || data.length % 4 !== 0 || !BASE64.test(data)) return -1;
+  const pad = data.endsWith("==") ? 2 : data.endsWith("=") ? 1 : 0;
+  return (data.length / 4) * 3 - pad;
+}
+
+/** The attachments from the parsed JSON, or {error}: none is fine; at most 3, 10 MB decoded in all, allowed types only. */
+export function validateAttachments(list) {
+  if (list === undefined || list === null) return { attachments: [] };
+  if (!Array.isArray(list) || list.length > LIMITS.attachments) return { error: "invalid" };
+  const attachments = [];
+  let total = 0;
+  for (const item of list) {
+    if (item === null || typeof item !== "object" || Array.isArray(item)) return { error: "invalid" };
+    const type = typeof item.type === "string" ? item.type.trim().toLowerCase() : "";
+    if (!Object.hasOwn(ATTACHMENT_TYPES, type)) return { error: "invalid" };
+    const bytes = base64Bytes(item.data);
+    if (bytes <= 0) return { error: "invalid" };
+    total += bytes;
+    if (total > LIMITS.attachmentBytes) return { error: "invalid" };
+    attachments.push({ name: safeName(item.name, type), type, data: item.data, bytes });
+  }
+  return { attachments };
 }
 
 /** The report from the parsed JSON, or {error} when it breaks a rule. Lengths count characters as the apps do (UTF-16 units). */
@@ -45,7 +107,9 @@ export function validate(body) {
   }
   if (!PLATFORMS.has(app.platform)) return { error: "invalid" };
   if (app.language && !LANGUAGES.has(app.language)) app.language = "";
-  return { report: { subject, message, email: email || null, app } };
+  const { attachments, error } = validateAttachments(body.attachments);
+  if (error) return { error };
+  return { report: { subject, message, email: email || null, app, attachments } };
 }
 
 /** The email for a valid report: to the one verified address, from the zone's address, the user's email as Reply-To. */
@@ -64,6 +128,12 @@ export function buildEmail(report, { to, from }) {
     report.message,
     "",
   ];
+  const files = report.attachments || [];
+  if (files.length) {
+    lines.push(`Attachments (${files.length}):`);
+    for (const f of files) lines.push(`- ${f.name} (${f.type}, ${f.bytes} bytes)`);
+    lines.push("");
+  }
   const mail = {
     to,
     from: { email: from, name: "Ekhtem AlQur'an bug report" },
@@ -71,6 +141,9 @@ export function buildEmail(report, { to, from }) {
     text: lines.join("\n"),
   };
   if (report.email) mail.replyTo = report.email;
+  if (files.length) {
+    mail.attachments = files.map((f) => ({ content: f.data, filename: f.name, type: f.type, disposition: "attachment" }));
+  }
   return mail;
 }
 
@@ -122,20 +195,23 @@ export default {
     if (request.method !== "POST") return answer(405, false, "method");
     if (!(request.headers.get("content-type") || "").toLowerCase().startsWith("application/json")) return answer(415, false, "type");
     const declared = Number(request.headers.get("content-length") || "0");
-    if (declared > LIMITS.body) return answer(413, false, "size");
+    if (declared > LIMITS.bodyWithAttachments) return answer(413, false, "size");
     const ip = request.headers.get("cf-connecting-ip") || "unknown";
     if (env.REPORTS) {
       const { success } = await env.REPORTS.limit({ key: ip });
       if (!success) return answer(429, false, "rate");
     }
     const raw = await request.text();
-    if (raw.length > LIMITS.body) return answer(413, false, "size");
+    if (raw.length > LIMITS.bodyWithAttachments) return answer(413, false, "size");
     let parsed;
     try {
       parsed = JSON.parse(raw);
     } catch {
       return answer(400, false, "invalid");
     }
+    // Only a bug report may be large, and only with attachments (the deletion form and old apps stay at 16 KB).
+    const withFiles = parsed !== null && typeof parsed === "object" && Array.isArray(parsed.attachments) && parsed.attachments.length > 0;
+    if (raw.length > LIMITS.body && !(withFiles && new URL(request.url).pathname !== "/delete-request")) return answer(413, false, "size");
     const deletion = new URL(request.url).pathname === "/delete-request";
     let mail;
     if (deletion) {
