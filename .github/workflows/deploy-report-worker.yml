@@ -1,5 +1,5 @@
 # Tests and deploys the app's bug-report Worker (decision 265; workers/report) to Cloudflare, at
-# https://audio.ekhtemalquran.stream/report. On a push that changes it, or by hand: Actions -> Deploy the bug-report Worker.
+# https://audio.ekhtemalquran.stream/report and /delete-request (the privacy page's deletion form, decision 274). On a push that changes it, or by hand: Actions -> Deploy the bug-report Worker.
 # Secrets: CLOUDFLARE_API_TOKEN (the token "ekhtem-report-worker") and R2_ACCOUNT_ID (the Cloudflare account).
 name: Deploy the bug-report Worker
 
@@ -39,12 +39,15 @@ jobs:
           wranglerVersion: "4"
           command: deploy
 
-      - name: Check the route answers (a GET must be refused by the Worker, not served by the bucket)
+      - name: Check both routes answer (a GET must be refused by the Worker, not served by the bucket)
         run: |
-          for i in 1 2 3 4 5 6; do
-            body=$(curl -s -w ' HTTP%{http_code}' https://audio.ekhtemalquran.stream/report || true)
-            echo "$body"
-            case "$body" in *'"error":"method"'*HTTP405) echo "The Worker answers on the route."; exit 0;; esac
-            sleep 10
+          for path in report delete-request; do
+            ok=0
+            for i in 1 2 3 4 5 6; do
+              body=$(curl -s -w ' HTTP%{http_code}' "https://audio.ekhtemalquran.stream/$path" || true)
+              echo "$path: $body"
+              case "$body" in *'"error":"method"'*HTTP405) echo "The Worker answers on /$path."; ok=1; break;; esac
+              sleep 10
+            done
+            [ "$ok" = 1 ] || { echo "/$path did not reach the Worker."; exit 1; }
           done
-          echo "The route did not reach the Worker."; exit 1

@@ -11,6 +11,11 @@ workers_dev = false
 pattern = "audio.ekhtemalquran.stream/report"
 zone_name = "ekhtemalquran.stream"
 
+# The privacy page's "Request to delete my data" form (decision 274), on the same host as the page.
+[[routes]]
+pattern = "audio.ekhtemalquran.stream/delete-request"
+zone_name = "ekhtemalquran.stream"
+
 [vars]
 # The verified Email Routing destination (the owner's choice, 19 Nov 2026) and the sender on the zone.
 REPORT_TO = "diaaelberry@softsolvit.com"

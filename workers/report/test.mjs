@@ -1,7 +1,7 @@
 // The bug-report Worker's rules (decision 265), run by the deploy workflow before each deploy: node --test test.mjs
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import worker, { validate, buildEmail, LIMITS } from "./src/index.js";
+import worker, { validate, buildEmail, LIMITS, validateDeletion, buildDeletionEmail } from "./src/index.js";
 
 const app = { version: "4.7.15", build: "15", platform: "android", system: "Android 16", device: "Google Pixel 9", language: "ar" };
 
@@ -82,4 +82,34 @@ test("the Worker's answers", async () => {
   r = await worker.fetch(request(good), env(async () => { const e = new Error("no"); e.code = "E_DELIVERY_FAILED"; throw e; }));
   assert.equal(r.status, 502);
   assert.deepEqual(await r.json(), { ok: false, error: "send" });
+});
+
+test("deletion requests: the email required and well formed, the name optional", () => {
+  const { request: r } = validateDeletion({ name: "  Ali  ", email: " a@b.co ", lang: "ar" });
+  assert.deepEqual(r, { name: "Ali", email: "a@b.co", lang: "ar" });
+  assert.equal(validateDeletion({ email: "a@b.co" }).request.name, null);
+  assert.equal(validateDeletion({ email: "a@b.co", lang: "fr" }).request.lang, "");
+  for (const bad of ["", "a", "a@b", "a@b.c\nBcc: x@y.z"]) assert.equal(validateDeletion({ email: bad }).error, "invalid", bad);
+  assert.equal(validateDeletion({ name: "x".repeat(121), email: "a@b.co" }).error, "invalid");
+  assert.equal(validateDeletion(null).error, "invalid");
+  const mail = buildDeletionEmail(r, { to: "t@x.y", from: "f@x.y" });
+  assert.equal(mail.subject, "[Ekhtem delete] a@b.co");
+  assert.equal(mail.replyTo, "a@b.co");
+  assert.match(mail.text, /Name: Ali/);
+  assert.ok(!mail.subject.includes("\n"));
+});
+
+test("the /delete-request route", async () => {
+  const sent = [];
+  const ok = env(async (m) => { sent.push(m); return { messageId: "1" }; });
+  const post = (body) => new Request("https://audio.ekhtemalquran.stream/delete-request", {
+    method: "POST", headers: { "content-type": "application/json", "cf-connecting-ip": "203.0.113.9" }, body,
+  });
+  const r = await worker.fetch(post(JSON.stringify({ name: "", email: "u@e.co", lang: "en" })), ok);
+  assert.equal(r.status, 200);
+  assert.equal(sent[0].subject, "[Ekhtem delete] u@e.co");
+  assert.equal((await worker.fetch(post(JSON.stringify({ email: "nope" })), ok)).status, 400);
+  // A bug report sent to this route is not a deletion request.
+  assert.equal((await worker.fetch(post(JSON.stringify({ subject: "s", message: "m", app })), ok)).status, 400);
+  assert.equal((await worker.fetch(new Request("https://audio.ekhtemalquran.stream/delete-request"), ok)).status, 405);
 });

@@ -7,6 +7,11 @@
 // as Reply-To. Answers: 200 {"ok":true}; 400 invalid; 405 not a POST; 413 too large; 415 not JSON; 429 too many; 502 not
 // sent. Nothing is stored: no database, no log of the text; the IP address is used only as the rate limit's key.
 // Deployed by .github/workflows/deploy-report-worker.yml; the rules below are tested by test.mjs before each deploy.
+//
+// POST https://audio.ekhtemalquran.stream/delete-request with JSON {"name": "optional", "email": "...", "lang": "ar"|"en"}
+// (the privacy page's "Request to delete my data" form, decision 274: for people who can no longer open the app to use Delete
+// account) is checked the same way and emailed to the same address, the requester's email as Reply-To, so the developer can
+// confirm it with them and delete the account. Same answers and rate limit; nothing stored.
 
 export const LIMITS = { subject: 120, message: 4000, email: 254, field: 80, body: 16 * 1024 };
 const EMAIL_FORM = /^[^\s@<>()",;:]+@[^\s@<>()",;:]+\.[^\s@<>()",;:]+$/;
@@ -69,6 +74,41 @@ export function buildEmail(report, { to, from }) {
   return mail;
 }
 
+export const DELETE_LIMITS = { name: 120, email: 254 };
+
+/** The deletion request from the parsed JSON, or {error}: the email is required and well formed, the name optional. */
+export function validateDeletion(body) {
+  if (body === null || typeof body !== "object" || Array.isArray(body)) return { error: "invalid" };
+  const name = oneLine(body.name);
+  const email = oneLine(body.email);
+  if (name.length > DELETE_LIMITS.name) return { error: "invalid" };
+  if (!email || email.length > DELETE_LIMITS.email || !EMAIL_FORM.test(email)) return { error: "invalid" };
+  const lang = LANGUAGES.has(body.lang) ? body.lang : "";
+  return { request: { name: name || null, email, lang } };
+}
+
+/** The email for a deletion request: to the one verified address, the requester's email as Reply-To. */
+export function buildDeletionEmail(request, { to, from }) {
+  const lines = [
+    "Request to delete an Ekhtem AlQur'an account and its synced data (the privacy page's form).",
+    "",
+    `Name: ${request.name ?? "(not given)"}`,
+    `Signed-in email: ${request.email}`,
+    `Page language: ${request.lang || "?"}`,
+    "",
+    "Confirm it with the requester (reply to this email), then delete the account in Firebase (project ekhtem-ea2b3):",
+    "Authentication > the user with this email, and Firestore > users/{uid}. Answer within 30 days.",
+    "",
+  ];
+  return {
+    to,
+    from: { email: from, name: "Ekhtem AlQur'an deletion request" },
+    subject: `[Ekhtem delete] ${request.email}`,
+    text: lines.join("\n"),
+    replyTo: request.email,
+  };
+}
+
 function answer(status, ok, error) {
   const body = ok ? { ok: true } : { ok: false, error };
   return new Response(JSON.stringify(body), {
@@ -96,10 +136,19 @@ export default {
     } catch {
       return answer(400, false, "invalid");
     }
-    const { report, error } = validate(parsed);
-    if (error) return answer(400, false, error);
+    const deletion = new URL(request.url).pathname === "/delete-request";
+    let mail;
+    if (deletion) {
+      const { request: wanted, error } = validateDeletion(parsed);
+      if (error) return answer(400, false, error);
+      mail = buildDeletionEmail(wanted, { to: env.REPORT_TO, from: env.REPORT_FROM });
+    } else {
+      const { report, error } = validate(parsed);
+      if (error) return answer(400, false, error);
+      mail = buildEmail(report, { to: env.REPORT_TO, from: env.REPORT_FROM });
+    }
     try {
-      await env.MAIL.send(buildEmail(report, { to: env.REPORT_TO, from: env.REPORT_FROM }));
+      await env.MAIL.send(mail);
     } catch (e) {
       // The code only (E_...), never the report's text.
       console.error("send failed", e && e.code ? e.code : String(e && e.name));
