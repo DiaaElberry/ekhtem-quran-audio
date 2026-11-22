@@ -1,7 +1,7 @@
 // The bug-report Worker's rules (decision 265), run by the deploy workflow before each deploy: node --test test.mjs
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import worker, { validate, buildEmail, LIMITS, validateDeletion, buildDeletionEmail, safeName, base64Bytes } from "./src/index.js";
+import worker, { validate, buildEmail, LIMITS, validateDeletion, buildDeletionEmail, safeName, base64Bytes, decodeBase64 } from "./src/index.js";
 
 const app = { version: "4.7.15", build: "15", platform: "android", system: "Android 16", device: "Google Pixel 9", language: "ar" };
 
@@ -176,7 +176,11 @@ test("the email carries real attachments", () => {
   const { report } = validate(withFiles([file(10), file(20, { name: "n.pdf", type: "application/pdf" })]));
   const mail = buildEmail(report, { to: "t@x.y", from: "f@x.y" });
   assert.equal(mail.attachments.length, 2);
-  assert.deepEqual(mail.attachments[0], { content: b64(10), filename: "shot.jpg", type: "image/jpeg", disposition: "attachment" });
+  // the content is the file's bytes, not its base64 text (a string was encoded again: the files arrived as base64 text)
+  const first = mail.attachments[0];
+  assert.ok(first.content instanceof Uint8Array);
+  assert.deepEqual(Buffer.from(first.content), Buffer.alloc(10, 65));
+  assert.deepEqual({ ...first, content: undefined }, { content: undefined, filename: "shot.jpg", type: "image/jpeg", disposition: "attachment" });
   assert.equal(mail.attachments[1].filename, "n.pdf");
   assert.match(mail.text, /Attachments \(2\):/);
   assert.match(mail.text, /- n\.pdf \(application\/pdf, 20 bytes\)/);
@@ -194,6 +198,8 @@ test("the Worker with attachments", async () => {
   assert.equal(sent.length, 1);
   assert.equal(sent[0].attachments.length, 2);
   assert.equal(sent[0].attachments[1].type, "application/pdf");
+  assert.equal(sent[0].attachments[0].content.length, 300_000);
+  assert.equal(sent[0].attachments[1].content.length, 200_000);
   // a bad file: 400 and nothing sent
   r = await worker.fetch(request(JSON.stringify(withFiles([file(10, { type: "video/mp4" })]))), ok);
   assert.equal(r.status, 400);
@@ -218,4 +224,16 @@ test("the Worker with attachments", async () => {
   });
   assert.equal((await worker.fetch(del, ok)).status, 413);
   assert.equal(sent.length, 2);
+});
+
+test("base64 decodes to the exact bytes (a real PNG header, all byte values, padding)", () => {
+  const png = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0, 0, 0, 0x0d, 0x49, 0x48, 0x44, 0x52]);
+  assert.deepEqual(Buffer.from(decodeBase64(png.toString("base64"))), png);
+  const all = Buffer.from(Array.from({ length: 256 }, (_, i) => i));
+  for (const n of [1, 2, 3, 255, 256]) {
+    const slice = all.subarray(0, n);
+    const out = decodeBase64(slice.toString("base64"));
+    assert.ok(out instanceof Uint8Array);
+    assert.deepEqual(Buffer.from(out), slice, String(n));
+  }
 });

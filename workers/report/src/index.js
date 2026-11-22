@@ -12,9 +12,11 @@
 // apps convert HEIC to JPEG first). JSON with base64 was chosen over multipart/form-data so the old JSON shape keeps working
 // unchanged (older apps send no "attachments"), one parser and one validation path, and the apps' existing JSON writers. The
 // cost is 4/3 more bytes on the wire (13.4 MB at most), far under the Workers request limit. They are emailed as real attachments
-// through the same binding: `env.MAIL.send({..., attachments: [{content (base64), filename, type, disposition}]})` is part of
-// Cloudflare's Email Service Workers API (developers.cloudflare.com/email-service/api/send-emails/workers-api/: the plain object
-// accepts `attachments`, base64 strings allowed, up to 32 and 25 MiB in all), so no hand-built MIME message is needed.
+// through the same binding: `env.MAIL.send({..., attachments: [{content, filename, type, disposition}]})` is part of
+// Cloudflare's Email Service Workers API (developers.cloudflare.com/email-service/api/send-emails/workers-api/: content is a
+// string, ArrayBuffer or ArrayBufferView, up to 32 and 25 MiB in all), so no hand-built MIME message is needed. The content is
+// the decoded bytes (a Uint8Array), never the base64 string: a string was encoded a second time, so the first real reports'
+// files arrived as base64 text (owner, 22 Nov 2026: a 1290x2796 PNG came as a 3.4 MB file Windows could not open).
 // A request without attachments still may not exceed 16 KB (413), as before.
 // Deployed by .github/workflows/deploy-report-worker.yml; the rules below are tested by test.mjs before each deploy.
 //
@@ -70,6 +72,16 @@ export function base64Bytes(data) {
   if (typeof data !== "string" || data.length === 0 || data.length % 4 !== 0 || !BASE64.test(data)) return -1;
   const pad = data.endsWith("==") ? 2 : data.endsWith("=") ? 1 : 0;
   return (data.length / 4) * 3 - pad;
+}
+
+/** The bytes of a well formed base64 string (checked by base64Bytes first). */
+export function decodeBase64(data) {
+  // The built-in decoder where the runtime has it (fast, native); otherwise byte by byte (about 24 ms for 10 MB).
+  if (typeof Uint8Array.fromBase64 === "function") return Uint8Array.fromBase64(data);
+  const binary = atob(data);
+  const bytes = new Uint8Array(binary.length);
+  for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
+  return bytes;
 }
 
 /** The attachments from the parsed JSON, or {error}: none is fine; at most 3, 10 MB decoded in all, allowed types only. */
@@ -142,7 +154,7 @@ export function buildEmail(report, { to, from }) {
   };
   if (report.email) mail.replyTo = report.email;
   if (files.length) {
-    mail.attachments = files.map((f) => ({ content: f.data, filename: f.name, type: f.type, disposition: "attachment" }));
+    mail.attachments = files.map((f) => ({ content: decodeBase64(f.data), filename: f.name, type: f.type, disposition: "attachment" }));
   }
   return mail;
 }
