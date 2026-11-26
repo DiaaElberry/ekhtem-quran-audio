@@ -5,7 +5,8 @@
 // is checked (sizes, the email's form, a few reports a minute from one address) and emailed through Cloudflare Email
 // Routing's `send_email` binding to the one verified destination address in wrangler.toml, the user's email (when given)
 // as Reply-To. Answers: 200 {"ok":true}; 400 invalid; 405 not a POST; 413 too large; 415 not JSON; 429 too many; 502 not
-// sent. Nothing is stored: no database, no log of the text; the IP address is used only as the rate limit's key.
+// sent. Limits (owner, 26 Nov 2026): the per-IP rate limit, a global burst cap (BURST, 20 a minute for everyone) and a daily cap
+// of 200 emails per UTC day in all (the DailyCap Durable Object: only the day's count; 429 "daily"). Nothing is stored: no database, no log of the text; the IP address is used only as the rate limit's key.
 //
 // Attachments (owner, 21 Nov 2026, 5.1.16): the same JSON may carry "attachments": [{"name", "type", "data"}] (base64, no
 // "data:" prefix), up to 3 files and 10 MB decoded in all, of type image/jpeg, image/png, application/pdf or text/plain (the
@@ -159,6 +160,40 @@ export function buildEmail(report, { to, from }) {
   return mail;
 }
 
+/** At most this many emails per UTC day in all (reports and deletion requests together). */
+export const DAILY_CAP = 200;
+
+/** The UTC day as YYYY-MM-DD. */
+export function utcDay(now = new Date()) {
+  return now.toISOString().slice(0, 10);
+}
+
+/**
+ * The one global, exact counter (object id "daily"): a SQLite-backed Durable Object holding only the day's date and its count.
+ * reserve() takes a place when the day is under the cap (false at the cap); release() gives it back when the send failed, so the
+ * count is the number of emails actually sent. No IP, no text. A Durable Object runs one call at a time, so it is exact.
+ */
+export class DailyCap {
+  constructor(state) {
+    this.sql = state.storage.sql;
+    this.sql.exec("CREATE TABLE IF NOT EXISTS cap (day TEXT PRIMARY KEY, n INTEGER NOT NULL)");
+  }
+
+  reserve(cap = DAILY_CAP, day = utcDay()) {
+    // Older days are of no use: the table holds one row.
+    this.sql.exec("DELETE FROM cap WHERE day <> ?", day);
+    const row = this.sql.exec("SELECT n FROM cap WHERE day = ?", day).toArray()[0];
+    const n = row ? row.n : 0;
+    if (n >= cap) return false;
+    this.sql.exec("INSERT INTO cap (day, n) VALUES (?, 1) ON CONFLICT(day) DO UPDATE SET n = n + 1", day);
+    return true;
+  }
+
+  release(day = utcDay()) {
+    this.sql.exec("UPDATE cap SET n = n - 1 WHERE day = ? AND n > 0", day);
+  }
+}
+
 export const DELETE_LIMITS = { name: 120, email: 254 };
 
 /** The deletion request from the parsed JSON, or {error}: the email is required and well formed, the name optional. */
@@ -235,9 +270,29 @@ export default {
       if (error) return answer(400, false, error);
       mail = buildEmail(report, { to: env.REPORT_TO, from: env.REPORT_FROM });
     }
+    // The global burst cap (all callers together), then a place in today's cap (exact, in the Durable Object).
+    if (env.BURST) {
+      const { success } = await env.BURST.limit({ key: "all" });
+      if (!success) return answer(429, false, "rate");
+    }
+    const day = utcDay();
+    let counter = null;
+    if (env.CAP) {
+      try {
+        counter = env.CAP.get(env.CAP.idFromName("daily"));
+        if (!(await counter.reserve(DAILY_CAP, day))) return answer(429, false, "daily");
+      } catch (e) {
+        // A counter that cannot answer must not stop every report: send, and say so in the log.
+        console.error("cap unavailable", String(e && e.name));
+        counter = null;
+      }
+    }
     try {
       await env.MAIL.send(mail);
     } catch (e) {
+      if (counter) {
+        try { await counter.release(day); } catch { /* the count may stay one too high for the day */ }
+      }
       // The code only (E_...), never the report's text.
       console.error("send failed", e && e.code ? e.code : String(e && e.name));
       return answer(502, false, "send");

@@ -34,3 +34,21 @@ namespace_id = "2651"
   [ratelimits.simple]
   limit = 3
   period = 60
+
+# Everyone together: a burst cap on top of the per-IP limit (the apps and the privacy page share one key).
+[[ratelimits]]
+name = "BURST"
+namespace_id = "2652"
+
+  [ratelimits.simple]
+  limit = 20
+  period = 60
+
+# The daily cap (200 emails per UTC day in all): one SQLite-backed Durable Object, id "daily", holding only the day's count.
+[[durable_objects.bindings]]
+name = "CAP"
+class_name = "DailyCap"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["DailyCap"]

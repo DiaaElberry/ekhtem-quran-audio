@@ -237,3 +237,79 @@ test("base64 decodes to the exact bytes (a real PNG header, all byte values, pad
     assert.deepEqual(Buffer.from(out), slice, String(n));
   }
 });
+
+// The daily and burst caps (owner, 26 Nov 2026).
+function fakeCap(counts = {}) {
+  const calls = { reserve: 0, release: 0 };
+  return { counts, calls, ns: {
+    idFromName: (n) => n,
+    get: () => ({
+      reserve: async (cap, day) => { calls.reserve++; const n = counts[day] || 0; if (n >= cap) return false; counts[day] = n + 1; return true; },
+      release: async (day) => { calls.release++; if (counts[day] > 0) counts[day]--; },
+    }),
+  } };
+}
+
+test("the daily cap: 200 emails a day in all, then 429 daily; nothing sent over it", async () => {
+  const { DAILY_CAP, utcDay } = await import("./src/index.js");
+  assert.equal(DAILY_CAP, 200);
+  const sent = [];
+  const cap = fakeCap({ [utcDay()]: DAILY_CAP - 2 });
+  const e = { ...env(async (m) => { sent.push(m); return {}; }), CAP: cap.ns };
+  const good = JSON.stringify({ subject: "s", message: "m", app });
+  assert.equal((await worker.fetch(request(good), e)).status, 200);
+  const del = () => new Request("https://audio.ekhtemalquran.stream/delete-request", {
+    method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ email: "u@e.co" }),
+  });
+  assert.equal((await worker.fetch(del(), e)).status, 200);
+  for (const r of [await worker.fetch(request(good), e), await worker.fetch(del(), e)]) {
+    assert.equal(r.status, 429);
+    assert.deepEqual(await r.json(), { ok: false, error: "daily" });
+  }
+  assert.equal(sent.length, 2);
+  // a malformed request is still its own 4xx and takes no place
+  assert.equal((await worker.fetch(request("{"), e)).status, 400);
+  assert.equal(cap.calls.reserve, 4);
+});
+
+test("a failed send gives its place back; a counter that fails does not stop the reports", async () => {
+  const { utcDay } = await import("./src/index.js");
+  const cap = fakeCap();
+  const good = JSON.stringify({ subject: "s", message: "m", app });
+  const bad = { ...env(async () => { throw new Error("x"); }), CAP: cap.ns };
+  assert.equal((await worker.fetch(request(good), bad)).status, 502);
+  assert.equal(cap.counts[utcDay()], 0);
+  const sent = [];
+  const broken = { ...env(async (m) => { sent.push(m); return {}; }), CAP: { idFromName: () => "d", get: () => ({ reserve: async () => { throw new Error("down"); } }) } };
+  assert.equal((await worker.fetch(request(good), broken)).status, 200);
+  assert.equal(sent.length, 1);
+});
+
+test("the global burst cap answers 429 rate", async () => {
+  const sent = [];
+  const e = { ...env(async (m) => { sent.push(m); return {}; }), BURST: { limit: async () => ({ success: false }) } };
+  const r = await worker.fetch(request(JSON.stringify({ subject: "s", message: "m", app })), e);
+  assert.equal(r.status, 429);
+  assert.deepEqual(await r.json(), { ok: false, error: "rate" });
+  assert.equal(sent.length, 0);
+});
+
+test("DailyCap (SQLite): counts per UTC day, refuses at the cap, releases, drops old days", async () => {
+  const { DailyCap } = await import("./src/index.js");
+  const rows = new Map();
+  const sql = { exec(q, ...a) {
+    if (q.startsWith("CREATE")) return { toArray: () => [] };
+    if (q.startsWith("DELETE")) { for (const k of [...rows.keys()]) if (k !== a[0]) rows.delete(k); return { toArray: () => [] }; }
+    if (q.startsWith("SELECT")) return { toArray: () => (rows.has(a[0]) ? [{ n: rows.get(a[0]) }] : []) };
+    if (q.startsWith("INSERT")) { rows.set(a[0], (rows.get(a[0]) || 0) + 1); return { toArray: () => [] }; }
+    if (q.startsWith("UPDATE")) { if (rows.get(a[0]) > 0) rows.set(a[0], rows.get(a[0]) - 1); return { toArray: () => [] }; }
+    throw new Error(q);
+  } };
+  const c = new DailyCap({ storage: { sql } });
+  for (let i = 0; i < 3; i++) assert.equal(c.reserve(3, "2026-11-26"), true);
+  assert.equal(c.reserve(3, "2026-11-26"), false);
+  c.release("2026-11-26");
+  assert.equal(c.reserve(3, "2026-11-26"), true);
+  assert.equal(c.reserve(3, "2026-11-27"), true);
+  assert.deepEqual([...rows.keys()], ["2026-11-27"]);
+});
