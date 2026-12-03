@@ -5,7 +5,7 @@
  "publicBase": "https://audio.ekhtemalquran.stream/",
  "sets": 34,
  "count": 3876,
- "totalBytes": 59161694577,
+ "totalBytes": 59161410574,
  "files": [
   {
    "key": "husary-hafs-v2/001.mp3",
@@ -20091,11 +20091,11 @@
    "sha256": "d20d6ca5249686a1828167eb3c29a4ead73db5f1e2ce64464af62ad1b32a1caa"
   },
   {
-   "key": "mustafa-ismail-mujawwad-hafs-v1/020.mp3",
+   "key": "mustafa-ismail-mujawwad-hafs-v1/020-v2.mp3",
    "set": "mustafa-ismail-mujawwad-hafs-v1",
-   "file": "020.mp3",
-   "size": 57575532,
-   "sha256": "bd01b007507dc84f7b2292f361545724a34a9f3e315d731b9ca2f4a432744812"
+   "file": "020-v2.mp3",
+   "size": 57291529,
+   "sha256": "84301eb5d4c850e81d82efeb6ecf32cf7c450b72709aaf0d1b7daeddc125c372"
   },
   {
    "key": "mustafa-ismail-mujawwad-hafs-v1/021.mp3",
