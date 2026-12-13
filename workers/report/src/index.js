@@ -21,7 +21,7 @@
 // A request without attachments still may not exceed 16 KB (413), as before.
 // Deployed by .github/workflows/deploy-report-worker.yml; the rules below are tested by test.mjs before each deploy.
 //
-// POST https://audio.ekhtemalquran.stream/delete-request with JSON {"name": "optional", "email": "...", "lang": "ar"|"en"}
+// POST https://audio.ekhtemalquran.stream/delete-request with JSON {"name": "optional", "email": "...", "lang": "ar"|"en"|"fr"|"de"|"es"|"tr"|"ru"|"it"}
 // (the privacy page's "Request to delete my data" form, decision 274: for people who can no longer open the app to use Delete
 // account) is checked the same way and emailed to the same address, the requester's email as Reply-To, so the developer can
 // confirm it with them and delete the account. Same answers and rate limit; nothing stored.
@@ -42,6 +42,9 @@ const BASE64 = /^[A-Za-z0-9+/]*={0,2}$/;
 const EMAIL_FORM = /^[^\s@<>()",;:]+@[^\s@<>()",;:]+\.[^\s@<>()",;:]+$/;
 const PLATFORMS = new Set(["android", "ios"]);
 const LANGUAGES = new Set(["ar", "en"]);
+// The privacy page's languages: its deletion form sends its section's code (14 Dec 2026, the page gained fr, de, es, tr, ru
+// and it). Only the page's list grew (owner: the privacy page, not the app); the app's reports keep LANGUAGES.
+const PAGE_LANGUAGES = new Set(["ar", "en", "fr", "de", "es", "tr", "ru", "it"]);
 
 // Characters that must never reach a header line or the plain-text body as controls (CR/LF are kept in the message only).
 const CONTROLS = /[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g;
@@ -203,7 +206,7 @@ export function validateDeletion(body) {
   const email = oneLine(body.email);
   if (name.length > DELETE_LIMITS.name) return { error: "invalid" };
   if (!email || email.length > DELETE_LIMITS.email || !EMAIL_FORM.test(email)) return { error: "invalid" };
-  const lang = LANGUAGES.has(body.lang) ? body.lang : "";
+  const lang = PAGE_LANGUAGES.has(body.lang) ? body.lang : "";
   return { request: { name: name || null, email, lang } };
 }
 

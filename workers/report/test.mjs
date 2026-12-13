@@ -88,7 +88,10 @@ test("deletion requests: the email required and well formed, the name optional",
   const { request: r } = validateDeletion({ name: "  Ali  ", email: " a@b.co ", lang: "ar" });
   assert.deepEqual(r, { name: "Ali", email: "a@b.co", lang: "ar" });
   assert.equal(validateDeletion({ email: "a@b.co" }).request.name, null);
-  assert.equal(validateDeletion({ email: "a@b.co", lang: "fr" }).request.lang, "");
+  for (const lang of ["ar", "en", "fr", "de", "es", "tr", "ru", "it"]) assert.equal(validateDeletion({ email: "a@b.co", lang }).request.lang, lang);
+  assert.equal(validateDeletion({ email: "a@b.co", lang: "xx" }).request.lang, "");
+  // The app's reports keep their own two languages (only the privacy page grew).
+  assert.equal(validate({ subject: "s", message: "m", app: { ...app, language: "fr" } }).report.app.language, "");
   for (const bad of ["", "a", "a@b", "a@b.c\nBcc: x@y.z"]) assert.equal(validateDeletion({ email: bad }).error, "invalid", bad);
   assert.equal(validateDeletion({ name: "x".repeat(121), email: "a@b.co" }).error, "invalid");
   assert.equal(validateDeletion(null).error, "invalid");
