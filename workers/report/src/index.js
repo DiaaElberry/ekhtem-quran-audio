@@ -41,10 +41,9 @@ export const ATTACHMENT_TYPES = { "image/jpeg": "jpg", "image/png": "png", "appl
 const BASE64 = /^[A-Za-z0-9+/]*={0,2}$/;
 const EMAIL_FORM = /^[^\s@<>()",;:]+@[^\s@<>()",;:]+\.[^\s@<>()",;:]+$/;
 const PLATFORMS = new Set(["android", "ios"]);
-const LANGUAGES = new Set(["ar", "en"]);
-// The privacy page's languages: its deletion form sends its section's code (14 Dec 2026, the page gained fr, de, es, tr, ru
-// and it). Only the page's list grew (owner: the privacy page, not the app); the app's reports keep LANGUAGES.
-const PAGE_LANGUAGES = new Set(["ar", "en", "fr", "de", "es", "tr", "ru", "it"]);
+// The eight languages of the apps' reports (7.0.27, owner 17 Dec 2026: reports in the six new languages said "?") and of
+// the privacy page's deletion form, which sends its section's code.
+const LANGUAGES = new Set(["ar", "en", "fr", "de", "es", "tr", "ru", "it"]);
 
 // Characters that must never reach a header line or the plain-text body as controls (CR/LF are kept in the message only).
 const CONTROLS = /[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g;
@@ -206,7 +205,7 @@ export function validateDeletion(body) {
   const email = oneLine(body.email);
   if (name.length > DELETE_LIMITS.name) return { error: "invalid" };
   if (!email || email.length > DELETE_LIMITS.email || !EMAIL_FORM.test(email)) return { error: "invalid" };
-  const lang = PAGE_LANGUAGES.has(body.lang) ? body.lang : "";
+  const lang = LANGUAGES.has(body.lang) ? body.lang : "";
   return { request: { name: name || null, email, lang } };
 }
 
