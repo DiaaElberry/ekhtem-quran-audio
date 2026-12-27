@@ -5,7 +5,7 @@
  "publicBase": "https://audio.ekhtemalquran.stream/",
  "sets": 34,
  "count": 3876,
- "totalBytes": 59161410574,
+ "totalBytes": 59105961769,
  "files": [
   {
    "key": "husary-hafs-v2/001.mp3",
@@ -1261,11 +1261,11 @@
    "sha256": "125ad11f093ab9d5f3748a44dc3262458c626de15ea3c8319698d08cef77b094"
   },
   {
-   "key": "abbad-hafs-v1/066.mp3",
+   "key": "abbad-hafs-v1/066-v2.mp3",
    "set": "abbad-hafs-v1",
-   "file": "066.mp3",
-   "size": 6125223,
-   "sha256": "5fafb998a9881f82290bf2d6dcc5a2db370bcf605dd4883c09d58264c2a572b8"
+   "file": "066-v2.mp3",
+   "size": 5440815,
+   "sha256": "a487b841495558ec2c38dd0019c9cd7b2dc05a1452bee88dfe90472022edfe9d"
   },
   {
    "key": "abbad-hafs-v1/067.mp3",
@@ -14379,46 +14379,46 @@
    "sha256": "b75d556f49cd81d5456dd4a986053aac60110953f265b9075774ad1ef9da3b70"
   },
   {
-   "key": "jibreel-hafs-v1/002.mp3",
+   "key": "jibreel-hafs-v1/002-v2.mp3",
    "set": "jibreel-hafs-v1",
-   "file": "002.mp3",
-   "size": 123980339,
-   "sha256": "ceee0d15ee8d6d32126cf553309b1a38bb8d5ca809545693ef5002916e342b64"
+   "file": "002-v2.mp3",
+   "size": 123971489,
+   "sha256": "783ceb29ceddb4f0caaf313f0bd45d38e3ffb7e06fec5ae421b966dea47ae384"
   },
   {
-   "key": "jibreel-hafs-v1/003.mp3",
+   "key": "jibreel-hafs-v1/003-v2.mp3",
    "set": "jibreel-hafs-v1",
-   "file": "003.mp3",
-   "size": 66236351,
-   "sha256": "e5c37414fbf8150e300a35306f617de608631ab61dc192bec527a23f9b930319"
+   "file": "003-v2.mp3",
+   "size": 66227500,
+   "sha256": "94ebbfcec69810b0017e7126c8199dc4d429094b9eeb97c096213db85e0e47bc"
   },
   {
-   "key": "jibreel-hafs-v1/004.mp3",
+   "key": "jibreel-hafs-v1/004-v2.mp3",
    "set": "jibreel-hafs-v1",
-   "file": "004.mp3",
-   "size": 68950160,
-   "sha256": "84e53929a41e7f1da99f626a5e9689b68e2241c899362cc0e3c649c0290baa5e"
+   "file": "004-v2.mp3",
+   "size": 68941309,
+   "sha256": "a43f59648983ccc4e2477e9ee35b76bfafd1e122eef065147ef6fef031146405"
   },
   {
-   "key": "jibreel-hafs-v1/005.mp3",
+   "key": "jibreel-hafs-v1/005-v2.mp3",
    "set": "jibreel-hafs-v1",
-   "file": "005.mp3",
-   "size": 51691376,
-   "sha256": "ea6895d8ab5409f95f42516c0c908b6225470b626c44546ccec18c7b61807812"
+   "file": "005-v2.mp3",
+   "size": 51682522,
+   "sha256": "550e408e6858ec6fce5af4c236624b7a1f5003d98eb749ef504d3f9504dc3617"
   },
   {
-   "key": "jibreel-hafs-v1/006.mp3",
+   "key": "jibreel-hafs-v1/006-v2.mp3",
    "set": "jibreel-hafs-v1",
-   "file": "006.mp3",
-   "size": 60539568,
-   "sha256": "d0e3599b32acf06091c02923b93dcd140426a033053e7a56cd99e556b73e5979"
+   "file": "006-v2.mp3",
+   "size": 60530716,
+   "sha256": "303a1c6718935396d79ad256e14edc6273aa0473f235c1120baf44c5fe2834a8"
   },
   {
-   "key": "jibreel-hafs-v1/007.mp3",
+   "key": "jibreel-hafs-v1/007-v2.mp3",
    "set": "jibreel-hafs-v1",
-   "file": "007.mp3",
-   "size": 63511674,
-   "sha256": "9f70ab1a79e847db64f6a9a04e15f6c2beaa4c4ca7fd62005464a90acde944fa"
+   "file": "007-v2.mp3",
+   "size": 63502824,
+   "sha256": "6515504b0efe243f2a1df874467ec9732849030cac04212c9ddfc717af09dfcb"
   },
   {
    "key": "jibreel-hafs-v1/008.mp3",
@@ -14428,32 +14428,32 @@
    "sha256": "6c7c67f96c49bd61bc4e70be41013e1920ffcec1e171305a6d27cc6aea24352a"
   },
   {
-   "key": "jibreel-hafs-v1/009.mp3",
+   "key": "jibreel-hafs-v1/009-v2.mp3",
    "set": "jibreel-hafs-v1",
-   "file": "009.mp3",
-   "size": 48963772,
-   "sha256": "687d43bac8aa242b8ed9aefadacf2152e9b983b42a0219d5569698c3712b3c24"
+   "file": "009-v2.mp3",
+   "size": 48954920,
+   "sha256": "a8128a5f3c6cc8ed2956aab85b9ee7b7cbdcbab10b22b5c38a2f3bc009c96a30"
   },
   {
-   "key": "jibreel-hafs-v1/010.mp3",
+   "key": "jibreel-hafs-v1/010-v2.mp3",
    "set": "jibreel-hafs-v1",
-   "file": "010.mp3",
-   "size": 35942664,
-   "sha256": "69c0bcfd08735aa2639dd365e2e8182fcddb47eaa9a92d9ddacd7af74ff56a4b"
+   "file": "010-v2.mp3",
+   "size": 35933815,
+   "sha256": "ee2f81f12011a7c3e2140dfe0065178c5d59bce73980ad593fa84fc3732057b6"
   },
   {
-   "key": "jibreel-hafs-v1/011.mp3",
+   "key": "jibreel-hafs-v1/011-v2.mp3",
    "set": "jibreel-hafs-v1",
-   "file": "011.mp3",
-   "size": 34797048,
-   "sha256": "3a11635411f919f3b1862b5fbe970a86b1c91c187b01a31858c6f9a658b48ab9"
+   "file": "011-v2.mp3",
+   "size": 34788188,
+   "sha256": "dbe0133114a3bd7f47d444a3cfc379217790fffbc27fcf8f8f962c62ec1527b1"
   },
   {
-   "key": "jibreel-hafs-v1/012.mp3",
+   "key": "jibreel-hafs-v1/012-v2.mp3",
    "set": "jibreel-hafs-v1",
-   "file": "012.mp3",
-   "size": 32742352,
-   "sha256": "09b68fd79a0f799716703ac672d8ec0b44bb4bfeb419bf485a5ea7e8b917134a"
+   "file": "012-v2.mp3",
+   "size": 32733502,
+   "sha256": "a99e8a97455a793d73e942233d27ddaa660eb535b293827764df069a659e1bde"
   },
   {
    "key": "jibreel-hafs-v1/013.mp3",
@@ -14470,11 +14470,11 @@
    "sha256": "42f55df160f4153ff474f400d710dcbdb689f04b4bbe4bb6f8f9589cd12caca9"
   },
   {
-   "key": "jibreel-hafs-v1/015.mp3",
+   "key": "jibreel-hafs-v1/015-v2.mp3",
    "set": "jibreel-hafs-v1",
-   "file": "015.mp3",
-   "size": 11443992,
-   "sha256": "fd47d8e12bcc59490293953eb9f8f4ad8eca735e1338a9e22e898270cde3c63c"
+   "file": "015-v2.mp3",
+   "size": 11435140,
+   "sha256": "bbda5251e22692db16772edb4ed34b3418c6355ff75eb6b560d8b19ca062bf15"
   },
   {
    "key": "jibreel-hafs-v1/016.mp3",
@@ -15996,11 +15996,11 @@
    "sha256": "c43e2788e592bbdb7d792edcdb07d49973fcdef98bec3cfd63290c6b0fe74ce3"
   },
   {
-   "key": "mahmoud-abdulhakam-hafs-v1/005.mp3",
+   "key": "mahmoud-abdulhakam-hafs-v1/005-v2.mp3",
    "set": "mahmoud-abdulhakam-hafs-v1",
-   "file": "005.mp3",
-   "size": 104277496,
-   "sha256": "f639b1b9a8ab0a4c958fe78f32ad06d27dd8e7b395e9ed9e4f55ae5a022341a7"
+   "file": "005-v2.mp3",
+   "size": 52147118,
+   "sha256": "601d258f7d0abd23089999309634e17f2b63a4fab08173a21591575b85ef884a"
   },
   {
    "key": "mahmoud-abdulhakam-hafs-v1/006.mp3",
@@ -18390,11 +18390,11 @@
    "sha256": "e5975a77655d6c71af9dc707501e51ae6be7d7fa591f7ae1adf9bcaa91f96f6a"
   },
   {
-   "key": "muaiqly-murattal-hafs-v2/005.mp3",
+   "key": "muaiqly-murattal-hafs-v2/005-v2.mp3",
    "set": "muaiqly-murattal-hafs-v2",
-   "file": "005.mp3",
-   "size": 49424526,
-   "sha256": "18d1f5e385a99bffbacdd9a2b5876273413cbda11d93160ff4b908fc83abb961"
+   "file": "005-v2.mp3",
+   "size": 49397538,
+   "sha256": "3ea991312fe397b2fa5429f10fe4b82e2eda2c36661a7a1278589962b10e1569"
   },
   {
    "key": "muaiqly-murattal-hafs-v2/006.mp3",
@@ -20007,11 +20007,11 @@
    "sha256": "a667aa89091107833ba05ec47fe8d9e116b19d951ec86456b83f948807be8f1f"
   },
   {
-   "key": "mustafa-ismail-mujawwad-hafs-v1/008.mp3",
+   "key": "mustafa-ismail-mujawwad-hafs-v1/008-v2.mp3",
    "set": "mustafa-ismail-mujawwad-hafs-v1",
-   "file": "008.mp3",
-   "size": 59698374,
-   "sha256": "2b796126fb3d5852362a7473207cdeae2cab5d6e2d007ae9735a9c95a02b28f1"
+   "file": "008-v2.mp3",
+   "size": 59342900,
+   "sha256": "bb982b6ae8ce61a59b4a2c7ca1f588d2c9ad0bac8764acf3f0205609bbaa00ac"
   },
   {
    "key": "mustafa-ismail-mujawwad-hafs-v1/009.mp3",
@@ -20322,11 +20322,11 @@
    "sha256": "828128c17e9402e72f2e436987e03594ef2493ef6b1e3cbd275691e38134972c"
   },
   {
-   "key": "mustafa-ismail-mujawwad-hafs-v1/053.mp3",
+   "key": "mustafa-ismail-mujawwad-hafs-v1/053-v2.mp3",
    "set": "mustafa-ismail-mujawwad-hafs-v1",
-   "file": "053.mp3",
-   "size": 16315137,
-   "sha256": "cfcd544b0ab10a42704376a085d30d0d1cef228f65043c8d4be1d4ca9d927bf8"
+   "file": "053-v2.mp3",
+   "size": 16012639,
+   "sha256": "109ecdc7501df8ad61d40ac8ee431b9e8789614755ff43c490363d58bc03fd56"
   },
   {
    "key": "mustafa-ismail-mujawwad-hafs-v1/054.mp3",
@@ -20602,11 +20602,11 @@
    "sha256": "6c77200b46a68cc7d021b08979550337bbc2f1c8fd767f52aa08d717b14ddb45"
   },
   {
-   "key": "mustafa-ismail-mujawwad-hafs-v1/093.mp3",
+   "key": "mustafa-ismail-mujawwad-hafs-v1/093-v2.mp3",
    "set": "mustafa-ismail-mujawwad-hafs-v1",
-   "file": "093.mp3",
-   "size": 1951697,
-   "sha256": "7a1414f8ee555bafeefb806b4dfd2d43a0b0b492779be533164c836b6ec9e5eb"
+   "file": "093-v2.mp3",
+   "size": 1688696,
+   "sha256": "c3241bf10ff7301713f54d72b635ed205c85ccae7f04a25dfb9e1b67d2c9b9ef"
   },
   {
    "key": "mustafa-ismail-mujawwad-hafs-v1/094.mp3",
@@ -23549,11 +23549,11 @@
    "sha256": "ca7f1ca653c3158a187ad187fee323bcf067e498afc0a65ad662438f1ad2fad3"
   },
   {
-   "key": "sudais-hafs-v1/058.mp3",
+   "key": "sudais-hafs-v1/058-v2.mp3",
    "set": "sudais-hafs-v1",
-   "file": "058.mp3",
-   "size": 9448541,
-   "sha256": "12fe6dec9b4bd26a8670c0b4db22404899bab54c90ae2b5162821069cf5397a7"
+   "file": "058-v2.mp3",
+   "size": 9356590,
+   "sha256": "981294b33b14eeb7e11d663347e197f81da4f7c50b9d891ffddbd60dbf53041f"
   },
   {
    "key": "sudais-hafs-v1/059.mp3",
@@ -25040,18 +25040,18 @@
    "sha256": "751aadd40de52489b7ed2260711f7ab6069a7d4ccdc6fc228582f41d50a39d4c"
   },
   {
-   "key": "tablawi-mujawwad-hafs-v2/043.mp3",
+   "key": "tablawi-mujawwad-hafs-v2/043-v2.mp3",
    "set": "tablawi-mujawwad-hafs-v2",
-   "file": "043.mp3",
-   "size": 20310073,
-   "sha256": "eb9480e7ad057a085c194aa893edcee4813f9ac58924636494c2ea96f6fcccd5"
+   "file": "043-v2.mp3",
+   "size": 19959865,
+   "sha256": "d3280c25837215d7aabe26ddac2a9f25be017f63997443d92f17c4eb8fba5fd0"
   },
   {
-   "key": "tablawi-mujawwad-hafs-v2/044.mp3",
+   "key": "tablawi-mujawwad-hafs-v2/044-v2.mp3",
    "set": "tablawi-mujawwad-hafs-v2",
-   "file": "044.mp3",
-   "size": 8843631,
-   "sha256": "94534c3f84811743dfd3154ec4445547d3cb8544b08239ba04cb0694426af754"
+   "file": "044-v2.mp3",
+   "size": 8603439,
+   "sha256": "2e74ea8b2f969a0100467aae3a58dd927c8092eb710df468fa3e277788c0ccfa"
   },
   {
    "key": "tablawi-mujawwad-hafs-v2/045.mp3",
@@ -25082,11 +25082,11 @@
    "sha256": "65a4b157a5a8dcde6d86fad0d19f5eb534496ffc97e3c7eca95302d809d77893"
   },
   {
-   "key": "tablawi-mujawwad-hafs-v2/049.mp3",
+   "key": "tablawi-mujawwad-hafs-v2/049-v2.mp3",
    "set": "tablawi-mujawwad-hafs-v2",
-   "file": "049.mp3",
-   "size": 8772502,
-   "sha256": "e3b442a56129d4907becfb510d653197c596f8ad26127589a9314fefb05c9f6d"
+   "file": "049-v2.mp3",
+   "size": 8564854,
+   "sha256": "8a7f890b520846c08f9f11c522080d1c7d6ec0e9095ceee81ea77771dad41f07"
   },
   {
    "key": "tablawi-mujawwad-hafs-v2/050.mp3",
@@ -25110,11 +25110,11 @@
    "sha256": "9c93a107ce17e1dab67f0245d1c35641256afbabc516c2b3d4440a653f4bcdaf"
   },
   {
-   "key": "tablawi-mujawwad-hafs-v2/053.mp3",
+   "key": "tablawi-mujawwad-hafs-v2/053-v2.mp3",
    "set": "tablawi-mujawwad-hafs-v2",
-   "file": "053.mp3",
-   "size": 8166250,
-   "sha256": "4be02ac971852340fa71162524c648c9dc9262a3012204e5084b455238bcb729"
+   "file": "053-v2.mp3",
+   "size": 7988842,
+   "sha256": "e763718ba4adb610b58801bc6fec1a8d31eae30f44b41fce515340085ead45d2"
   },
   {
    "key": "tablawi-mujawwad-hafs-v2/054.mp3",
@@ -25390,18 +25390,18 @@
    "sha256": "6d4c6689e2f2c755472253812392fa890dad9bfb14d819daa090400f7cf6cf5f"
   },
   {
-   "key": "tablawi-mujawwad-hafs-v2/093.mp3",
+   "key": "tablawi-mujawwad-hafs-v2/093-v2.mp3",
    "set": "tablawi-mujawwad-hafs-v2",
-   "file": "093.mp3",
-   "size": 1247091,
-   "sha256": "5ad29918b530590553cb3e090e8e8baa3370a1e6c1fd0702dce5f74e93a813fe"
+   "file": "093-v2.mp3",
+   "size": 1098195,
+   "sha256": "76244aab2f8ab52f092c6e9e0d9c3605ac13d2c9cb4a70b5d1f00a7921db9e64"
   },
   {
-   "key": "tablawi-mujawwad-hafs-v2/094.mp3",
+   "key": "tablawi-mujawwad-hafs-v2/094-v2.mp3",
    "set": "tablawi-mujawwad-hafs-v2",
-   "file": "094.mp3",
-   "size": 1283096,
-   "sha256": "52ea6464f547acaa7b7689fb35353dd67e53ea2b78b8b89c77d3364ce47ba188"
+   "file": "094-v2.mp3",
+   "size": 910712,
+   "sha256": "7cf5f5080fd4a28e45abefde85757f91d882bb2baa6f8620b5bfceff74a5a024"
   },
   {
    "key": "tablawi-mujawwad-hafs-v2/095.mp3",
