@@ -5,7 +5,7 @@
  "publicBase": "https://audio.ekhtemalquran.stream/",
  "sets": 34,
  "count": 3876,
- "totalBytes": 59105961769,
+ "totalBytes": 59106115996,
  "files": [
   {
    "key": "husary-hafs-v2/001.mp3",
@@ -14386,11 +14386,11 @@
    "sha256": "783ceb29ceddb4f0caaf313f0bd45d38e3ffb7e06fec5ae421b966dea47ae384"
   },
   {
-   "key": "jibreel-hafs-v1/003-v2.mp3",
+   "key": "jibreel-hafs-v1/003-v3.mp3",
    "set": "jibreel-hafs-v1",
-   "file": "003-v2.mp3",
-   "size": 66227500,
-   "sha256": "94ebbfcec69810b0017e7126c8199dc4d429094b9eeb97c096213db85e0e47bc"
+   "file": "003-v3.mp3",
+   "size": 66381727,
+   "sha256": "c3dca1b8d7f92a11dc8b0e26d6a0c88fd2842239c04dc5ef14f67070cc3ac428"
   },
   {
    "key": "jibreel-hafs-v1/004-v2.mp3",
